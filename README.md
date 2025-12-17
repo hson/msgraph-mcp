@@ -2,6 +2,12 @@
 
 Read-only access to Microsoft 365 suite via Model Context Protocol.
 
+## Architecture
+
+![Architecture Diagram](diagrams/2025-12-17_1515_msgraph-mcp-architecture.svg)
+
+The diagram shows the complete system architecture including Claude Code integration, MCP server components, Azure AD authentication, Microsoft Graph API gateway, and M365 services (SharePoint, OneDrive, Outlook, Teams, Calendar).
+
 ## Features
 
 - **SharePoint**: Search sites, list files, get content
