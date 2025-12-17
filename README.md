@@ -12,7 +12,16 @@ Read-only access to Microsoft 365 suite via Model Context Protocol.
 
 ## Setup
 
-### 1. Azure App Registration
+**📖 For detailed setup instructions, see [SETUP.md](SETUP.md)**
+
+### Quick Start
+
+1. **Azure AD App Registration**: Register app with Application permissions
+2. **Install**: `pip install -r requirements.txt`
+3. **Configure**: Add credentials to `~/.claude.json`
+4. **Test**: `msgraph.test_connection()`
+
+### Required Azure AD Permissions
 
 Register an Azure AD app with these **Application** permissions:
 - `Sites.Read.All` - SharePoint
