@@ -1,0 +1,3 @@
+# Additional dependencies for running the test suite
+-r requirements.txt
+pytest>=7.4.0
