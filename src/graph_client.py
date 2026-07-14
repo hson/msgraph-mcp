@@ -23,6 +23,10 @@ class GraphClient:
     BASE_URL = "https://graph.microsoft.com/v1.0"
     SCOPES = ["https://graph.microsoft.com/.default"]
 
+    # Endpoints that legitimately require POST despite being read-only
+    # (Microsoft Search API takes its query as a request body).
+    _READ_ONLY_POST_ENDPOINTS = {"/search/query"}
+
     def __init__(
         self,
         client_id: str = None,
@@ -86,7 +90,18 @@ class GraphClient:
         params: Dict = None,
         **kwargs
     ) -> requests.Response:
-        """Make authenticated request to Graph API."""
+        """Make authenticated request to Graph API.
+
+        Enforces this client's read-only contract in code: only GET is
+        permitted, except for the one endpoint where the read-only Microsoft
+        Search API requires a POST body. Anything else is rejected here
+        rather than relying solely on the caller never requesting a write.
+        """
+        if method != "GET" and endpoint not in self._READ_ONLY_POST_ENDPOINTS:
+            raise ValueError(
+                f"Refusing non-read-only Graph request: {method} {endpoint}"
+            )
+
         token = self._get_access_token()
         headers = {
             "Authorization": f"Bearer {token}",

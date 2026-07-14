@@ -127,7 +127,30 @@ result = msgraph.list_events("user@company.com", days_ahead=7)
 
 ## Security
 
-- **Read-only**: No write permissions
-- **Sandboxed**: Limited Python builtins
+- **Read-only**: `GraphClient` only issues `GET` requests (plus one `POST` to the
+  read-only Microsoft Search API). Non-read-only requests are rejected in code,
+  not just by convention. Actual write access still also depends on the Azure AD
+  app registration only being granted the `*.Read*` permissions listed above.
+- **Isolated code execution**: `execute_code` runs untrusted code in a separate
+  subprocess (`src/sandbox_worker.py`), compiled with
+  [RestrictedPython](https://restrictedpython.readthedocs.io/) rather than a
+  hand-restricted `exec()`. That subprocess is started with a minimal
+  environment and never imports `requests`, `msal`, or the Graph client - it
+  has no credentials and no path to acquire any. The only way it can touch
+  Microsoft Graph is by sending an RPC request back to the parent process for
+  one of a fixed set of allowed `msgraph.*` calls, which the parent validates
+  against an allowlist before executing.
+- **Enforced timeout**: the parent process kills the worker subprocess if it
+  doesn't finish within the requested `timeout`.
 - **App-only auth**: No user credentials stored
-- **Token managed**: Automatic refresh, never exposed
+- **Token managed**: Automatic refresh; the access token lives only in the
+  trusted parent process and is never available to executed code
+
+### Residual risk
+
+Code the LLM writes still runs as a real OS process with the same
+file-system and network permissions as whatever account runs the MCP server
+- it simply has no Graph credentials, since those never leave the parent
+process. This is the same risk profile as any "let an LLM run code" tool.
+Full OS-level containment (containers, network namespaces) is not
+implemented here.
